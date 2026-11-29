@@ -43,6 +43,7 @@ class _SadarFinanceAppState extends ConsumerState<SadarFinanceApp>
       PushNotificationService.initTapHandler(_navigateFromPushRoute);
       Future.microtask(() async {
         await PushNotificationService.requestPermission();
+        await PushNotificationService.syncFcmToken(ref.read(apiClientProvider));
         final initialRoute =
             await PushNotificationService.consumeInitialRoute();
         if (initialRoute != null) {

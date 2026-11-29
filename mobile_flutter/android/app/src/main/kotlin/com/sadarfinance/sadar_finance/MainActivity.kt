@@ -18,6 +18,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.google.firebase.messaging.FirebaseMessaging
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -47,9 +48,11 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun extractPushRouteFromIntent(intent: Intent?, dispatchImmediately: Boolean) {
-        val route = intent?.getStringExtra("action_route")?.trim()
+        val route = (intent?.getStringExtra("action_route")
+            ?: intent?.getStringExtra("actionRoute"))?.trim()
         if (!route.isNullOrEmpty() && route.startsWith("/")) {
-            intent.removeExtra("action_route")
+            intent?.removeExtra("action_route")
+            intent?.removeExtra("actionRoute")
             if (dispatchImmediately && notifMethodChannel != null) {
                 notifMethodChannel?.invokeMethod("onNotificationTapped", mapOf("route" to route))
             } else {
@@ -61,6 +64,11 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         ensureNotificationChannel()
+        try {
+            FirebaseMessaging.getInstance()
+                .subscribeToTopic(SadarFirebaseMessagingService.TOPIC_ALL)
+        } catch (_: Exception) {
+        }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, locationChannelName)
             .setMethodCallHandler { call, result ->
@@ -92,6 +100,17 @@ class MainActivity : FlutterFragmentActivity() {
                         val route = pendingLaunchRoute
                         pendingLaunchRoute = null
                         result.success(route)
+                    }
+                    "getFcmToken" -> {
+                        try {
+                            FirebaseMessaging.getInstance()
+                                .subscribeToTopic(SadarFirebaseMessagingService.TOPIC_ALL)
+                            FirebaseMessaging.getInstance().token
+                                .addOnSuccessListener { token -> result.success(token) }
+                                .addOnFailureListener { result.success(null) }
+                        } catch (_: Exception) {
+                            result.success(null)
+                        }
                     }
                     "requestPermission" -> {
                         ensureNotificationChannel()

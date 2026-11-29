@@ -20,6 +20,8 @@ uploads/
 
 # Secrets & Android Signing / Firebase Config
 **/google-services.json
+**/firebase-service-account.json
+**/fcm-tokens.json
 *.jks
 *.keystore
 key.properties

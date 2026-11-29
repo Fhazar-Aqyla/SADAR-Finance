@@ -14,13 +14,13 @@ import { FooterSection } from "./OnePage/components/FooterSection";
 
 const DEFAULT_META = {
   latestVersion: "3.0.0",
-  buildNumber: 15,
-  downloadUrl: "https://sadar-finance.web.id/downloads/sadar-finance-v3.0.0.apk?v=3.0.0-b15",
+  buildNumber: 16,
+  downloadUrl: "https://sadar-finance.web.id/downloads/sadar-finance-v3.0.0.apk?v=3.0.0-b16",
   releaseNotes: [
+    "Push Notification Android Native via Firebase Cloud Messaging (FCM): Notifikasi tetap masuk seketika meski APK ditutup atau HP terkunci",
     "Penyempurnaan UI/UX Mobile Rapi & Minimalis: Beranda lebih tenang, Dompet & Rekening bersih tanpa gradasi berlebihan",
     "Form Catat Keuangan Lebih Cepat: Strip Pindai Struk OCR ringkas di atas sehingga input nominal langsung terlihat",
     "Halaman Profil Terstruktur: Akun Keuangan & Budget 50/30/20 diprioritaskan di atas, Pencapaian & Streak diringkas rapi",
-    "Terhubung penuh dengan dataset 9.579 transaksi Indonesia untuk kategorisasi AI, OCR merchant, & proyeksi perilaku akurat",
   ],
 };
 

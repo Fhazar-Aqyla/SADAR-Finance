@@ -1,7 +1,7 @@
 name: sadar_finance
 description: "SADAR Finance - Smart AI-Driven Automated Receipt & Personal Finance Management (iOS & Android)"
 publish_to: 'none'
-version: 3.0.0+15
+version: 3.0.0+16
 
 environment:
   sdk: ^3.13.3

@@ -46,6 +46,24 @@ class PushNotificationService {
     }
   }
 
+  /// Registers the native Android FCM device token with backend `/app/fcm-token`
+  /// and guarantees subscription to topic `sadar_all`.
+  static Future<String?> syncFcmToken(ApiClient api) async {
+    try {
+      final token = await _channel.invokeMethod<String>('getFcmToken');
+      if (token != null && token.trim().isNotEmpty) {
+        await api.post(
+          '/app/fcm-token',
+          data: {'token': token.trim(), 'platform': 'android'},
+        );
+        return token.trim();
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<bool> showNotification({
     required int id,
     required String title,

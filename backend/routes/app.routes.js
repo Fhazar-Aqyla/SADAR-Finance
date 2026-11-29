@@ -11,6 +11,7 @@ const { Router } = require('express');
 const authenticate = require('../middlewares/authenticate');
 const userRepository = require('../repositories/user.repository');
 const datasetKnowledge = require('../services/datasetKnowledge.service');
+const fcmService = require('../services/fcm.service');
 const runDemoSeed = require('../db/seed');
 const { query: dbQuery } = require('../config/database');
 const { success } = require('../utils/response');
@@ -153,8 +154,28 @@ router.get('/push-feed', (_req, res) => {
     message: 'Active push notification feed',
     data: {
       notifications,
+      fcmConfigured: fcmService.isConfigured(),
+      registeredDevices: fcmService.loadDeviceTokens().length,
       data: { notifications },
     },
+  });
+});
+
+router.post('/fcm-token', (req, res) => {
+  const { token, platform } = req.body || {};
+  const saved = fcmService.registerDeviceToken({
+    token,
+    platform: platform || 'android',
+  });
+  if (!saved) {
+    return res.status(400).json({
+      success: false,
+      message: 'Token FCM tidak valid',
+    });
+  }
+  return success(res, {
+    message: 'Token FCM perangkat terdaftar',
+    data: { registered: true, totalDevices: fcmService.loadDeviceTokens().length },
   });
 });
 
@@ -687,7 +708,7 @@ router.post(
   '/admin/push-send',
   authenticate,
   requireAdminUser,
-  (req, res) => {
+  async (req, res) => {
     const body = req.body || {};
     const title = String(body.title || 'Notifikasi SADAR Finance').trim().slice(0, 140);
     const message = String(body.body || body.message || '').trim().slice(0, 600);
@@ -721,6 +742,18 @@ router.post(
     feed.unshift(pushItem);
     savePushFeed(feed);
 
+    // Send real background/terminated push via Firebase Cloud Messaging HTTP v1
+    let fcmResult = { configured: fcmService.isConfigured(), sent: false };
+    if (target !== 'web') {
+      fcmResult = await fcmService.sendToTopic({
+        title,
+        body: message,
+        actionRoute,
+        pushId: pushItem.id,
+        category,
+      });
+    }
+
     if (body.alsoBroadcast === true) {
       const bList = loadAllBroadcasts();
       bList.unshift({
@@ -748,9 +781,12 @@ router.post(
     }
 
     return success(res, {
-      message: 'Push Notification berhasil dikirim ke antrean perangkat Android & Web',
+      message: fcmResult.sent
+        ? 'Push Notification berhasil dikirim via FCM real-time ke perangkat Android (background/tertutup) & Web'
+        : 'Push Notification berhasil dikirim ke antrean perangkat Android & Web',
       data: {
         pushed: pushItem,
+        fcm: fcmResult,
         notifications: feed,
       },
     });
@@ -876,6 +912,15 @@ async function runAutomatedDailyReminders({ force = false } = {}) {
 
   if (dispatched.length > 0) {
     savePushFeed(feed);
+    for (const item of dispatched.slice(0, 5)) {
+      await fcmService.sendToTopic({
+        title: item.title,
+        body: item.body,
+        actionRoute: item.actionRoute || '/dashboard',
+        pushId: item.id,
+        category: item.category || 'info',
+      });
+    }
   }
 
   return {
