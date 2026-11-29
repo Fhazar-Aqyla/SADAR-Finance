@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,7 +17,6 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/sadar_card.dart';
 import '../../widgets/sadar_logo.dart';
 import '../../widgets/sadar_skeleton.dart';
-import '../../widgets/streak_leaderboard_sheet.dart';
 import '../profile/app_settings_screen.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -31,7 +29,6 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   bool _tourChecked = false;
   bool _otaChecked = false;
-  Timer? _pushPollTimer;
   final Set<String> _dismissedBroadcastIds = <String>{};
 
   @override
@@ -57,20 +54,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         );
       }
     });
-    _pushPollTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-      if (!mounted) return;
-      final pushOn = ref.read(uiPreferencesProvider).pushNotificationsEnabled;
-      PushNotificationService.pollRemotePushFeed(
-        ref.read(apiClientProvider),
-        enabled: pushOn,
-      );
-    });
-  }
-
-  @override
-  void dispose() {
-    _pushPollTimer?.cancel();
-    super.dispose();
   }
 
   Future<void> _maybeShowTourGuide(String? userId) async {
@@ -500,21 +483,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     const SizedBox(height: 16),
                   ],
                   _buildSummaryGrid(finance, uiPrefs.hideBalances),
-                  const SizedBox(height: 16),
-                  _buildFinancialPlansCard(finance, uiPrefs.hideBalances),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   if (finance.alerts.isNotEmpty) ...[
                     _buildAlertBanner(finance),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                   ],
-                  _buildSmartInsightCard(finance),
-                  const SizedBox(height: 16),
+                  _buildFinancialPlansCard(finance, uiPrefs.hideBalances),
+                  const SizedBox(height: 14),
                   _buildCashflowChartCard(finance),
-                  const SizedBox(height: 16),
-                  _buildExpenseTrendCard(finance),
-                  const SizedBox(height: 16),
-                  _buildCategoryDonutCard(finance),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   _buildRecentTransactionsCard(finance, uiPrefs.hideBalances),
                 ]),
               ),
@@ -545,386 +522,297 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF0A1E36), AppColors.brandNavy, AppColors.primary],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          colors: [Color(0xFF0D2438), AppColors.brandNavy],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
         ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
       ),
-      child: Stack(
-        children: [
-          Positioned(
-            top: -50,
-            right: -35,
-            child: Container(
-              width: 170,
-              height: 170,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.accent.withValues(alpha: 0.14),
-              ),
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Top Brand Row with Unified SADAR Finance Logo + Quick Controls
+              Row(
                 children: [
-                  // Top Brand Row with Unified SADAR Finance Logo + Quick Controls
-                  Row(
-                    children: [
-                      const SadarLogo(
-                        variant: SadarLogoVariant.light,
-                        height: 21,
-                        showFinanceSubtitle: true,
-                        alignment: CrossAxisAlignment.center,
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        tooltip: hidden ? 'Tampilkan Saldo' : 'Sembunyikan Saldo',
-                        onPressed: () => ref
-                            .read(uiPreferencesProvider.notifier)
-                            .toggleHideBalances(),
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.white.withValues(alpha: 0.12),
-                          minimumSize: const Size(38, 38),
-                        ),
-                        icon: Icon(
-                          hidden
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          color: Colors.white,
-                          size: 19,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      IconButton(
-                        tooltip:
-                            uiPrefs.isDarkMode ? 'Mode Terang' : 'Mode Gelap',
-                        onPressed: () => ref
-                            .read(uiPreferencesProvider.notifier)
-                            .toggleTheme(),
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.white.withValues(alpha: 0.12),
-                          minimumSize: const Size(38, 38),
-                        ),
-                        icon: Icon(
-                          uiPrefs.isDarkMode
-                              ? Icons.light_mode_outlined
-                              : Icons.dark_mode_outlined,
-                          color: Colors.white,
-                          size: 19,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      IconButton(
-                        tooltip: 'Notifikasi',
-                        onPressed: _showNotificationsSheet,
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.white.withValues(alpha: 0.12),
-                          minimumSize: const Size(38, 38),
-                        ),
-                        icon: Builder(
-                          builder: (_) {
-                            final dueBills = finance.recurringItems
-                                .where((r) => !r.isPaidForMonth(DateTime.now()))
-                                .length;
-                            final activeDebts = finance.debts
-                                .where((d) => !d.isSettled)
-                                .length;
-                            final totalNotif = finance.alerts.length +
-                                finance.broadcasts.length +
-                                dueBills +
-                                activeDebts;
-                            return Badge(
-                              isLabelVisible: totalNotif > 0,
-                              label: Text('$totalNotif'),
-                              child: const Icon(
-                                Icons.notifications_outlined,
-                                color: Colors.white,
-                                size: 20,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
+                  const SadarLogo(
+                    variant: SadarLogoVariant.light,
+                    height: 20,
+                    showFinanceSubtitle: true,
+                    alignment: CrossAxisAlignment.center,
                   ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Halo, $userName 👋',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.3,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              'Yuk lihat kondisi keuanganmu hari ini.',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.78),
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => StreakLeaderboardSheet.show(context),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(99),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.22),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.local_fire_department_rounded,
-                                size: 15,
-                                color: Color(0xFFF97316),
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                '${finance.streakDays} Hari - Lv.${finance.financialLevel}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.11),
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.18),
-                      ),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: hidden ? 'Tampilkan Saldo' : 'Sembunyikan Saldo',
+                    onPressed: () => ref
+                        .read(uiPreferencesProvider.notifier)
+                        .toggleHideBalances(),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: 0.1),
+                      minimumSize: const Size(36, 36),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Total Saldo Gabungan (${finance.accounts.length} akun)',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.8),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            if (budgetLimit > 0)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: (budgetPct >= 90
-                                          ? AppColors.danger
-                                          : AppColors.accent)
-                                      .withValues(alpha: 0.28),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  'Budget $budgetPct%',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          hidden
-                              ? 'Rp ••••••••'
-                              : AppFormatters.rupiah(finance.totalBalance),
-                          style: const TextStyle(
+                    icon: Icon(
+                      hidden
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  IconButton(
+                    tooltip:
+                        uiPrefs.isDarkMode ? 'Mode Terang' : 'Mode Gelap',
+                    onPressed: () => ref
+                        .read(uiPreferencesProvider.notifier)
+                        .toggleTheme(),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: 0.1),
+                      minimumSize: const Size(36, 36),
+                    ),
+                    icon: Icon(
+                      uiPrefs.isDarkMode
+                          ? Icons.light_mode_outlined
+                          : Icons.dark_mode_outlined,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  IconButton(
+                    tooltip: 'Notifikasi',
+                    onPressed: _showNotificationsSheet,
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: 0.1),
+                      minimumSize: const Size(36, 36),
+                    ),
+                    icon: Builder(
+                      builder: (_) {
+                        final dueBills = finance.recurringItems
+                            .where((r) => !r.isPaidForMonth(DateTime.now()))
+                            .length;
+                        final activeDebts = finance.debts
+                            .where((d) => !d.isSettled)
+                            .length;
+                        final totalNotif = finance.alerts.length +
+                            finance.broadcasts.length +
+                            dueBills +
+                            activeDebts;
+                        return Badge(
+                          isLabelVisible: totalNotif > 0,
+                          label: Text('$totalNotif'),
+                          child: const Icon(
+                            Icons.notifications_outlined,
                             color: Colors.white,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.6,
+                            size: 19,
                           ),
-                        ),
-                        if (budgetLimit > 0) ...[
-                          const SizedBox(height: 10),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(99),
-                            child: LinearProgressIndicator(
-                              value: budgetRatio,
-                              minHeight: 6,
-                              backgroundColor:
-                                  Colors.white.withValues(alpha: 0.18),
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                budgetPct >= 90
-                                    ? const Color(0xFFFCA5A5)
-                                    : const Color(0xFF5EEAD4),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Builder(
-                            builder: (_) {
-                              final now = DateTime.now();
-                              final daysInMonth =
-                                  DateTime(now.year, now.month + 1, 0).day;
-                              final remainingDays =
-                                  (daysInMonth - now.day + 1).clamp(1, 31);
-                              final remainingBudget =
-                                  (budgetLimit - finance.currentMonthExpense)
-                                      .clamp(0.0, double.infinity);
-                              final safePerDay =
-                                  remainingBudget / remainingDays;
-                              return Row(
-                                children: [
-                                  const Icon(
-                                    Icons.shield_outlined,
-                                    size: 13.5,
-                                    color: Color(0xFF5EEAD4),
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Expanded(
-                                    child: Text(
-                                      remainingBudget > 0
-                                          ? 'Batas aman harian: ${hidden ? "Rp ••••" : AppFormatters.compactRupiah(safePerDay)}/hari ($remainingDays hari tersisa)'
-                                          : 'Pagu budget bulan ini telah terpakai penuh',
-                                      style: TextStyle(
-                                        color:
-                                            Colors.white.withValues(alpha: 0.9),
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                        ],
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _HeaderFlowPill(
-                                icon: Icons.arrow_downward_rounded,
-                                color: AppColors.success,
-                                label: 'Pemasukan Bulan Ini',
-                                value: hidden
-                                    ? 'Rp •••••'
-                                    : AppFormatters.compactRupiah(
-                                        finance.currentMonthIncome,
-                                      ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _HeaderFlowPill(
-                                icon: Icons.arrow_upward_rounded,
-                                color: const Color(0xFFFCA5A5),
-                                label: 'Pengeluaran Bulan Ini',
-                                value: hidden
-                                    ? 'Rp •••••'
-                                    : AppFormatters.compactRupiah(
-                                        finance.currentMonthExpense,
-                                      ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                        );
+                      },
                     ),
                   ),
                 ],
               ),
-            ),
+              const SizedBox(height: 14),
+              Text(
+                'Halo, $userName',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Ringkasan kondisi keuanganmu hari ini',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.72),
+                  fontSize: 12.5,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.09),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.14),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Total Saldo (${finance.accounts.length} akun)',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.76),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        if (budgetLimit > 0)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: (budgetPct >= 90
+                                      ? AppColors.danger
+                                      : AppColors.accent)
+                                  .withValues(alpha: 0.24),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              'Budget $budgetPct%',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      hidden
+                          ? 'Rp ••••••••'
+                          : AppFormatters.rupiah(finance.totalBalance),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    if (budgetLimit > 0) ...[
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(99),
+                        child: LinearProgressIndicator(
+                          value: budgetRatio,
+                          minHeight: 5,
+                          backgroundColor: Colors.white.withValues(alpha: 0.16),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            budgetPct >= 90
+                                ? const Color(0xFFFCA5A5)
+                                : const Color(0xFF5EEAD4),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Builder(
+                        builder: (_) {
+                          final now = DateTime.now();
+                          final daysInMonth =
+                              DateTime(now.year, now.month + 1, 0).day;
+                          final remainingDays =
+                              (daysInMonth - now.day + 1).clamp(1, 31);
+                          final remainingBudget =
+                              (budgetLimit - finance.currentMonthExpense)
+                                  .clamp(0.0, double.infinity);
+                          final safePerDay = remainingBudget / remainingDays;
+                          return Text(
+                            remainingBudget > 0
+                                ? 'Batas aman harian: ${hidden ? "Rp ••••" : AppFormatters.compactRupiah(safePerDay)}/hari ($remainingDays hari lagi)'
+                                : 'Pagu budget bulan ini telah terpakai penuh',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.84),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _HeaderFlowPill(
+                            icon: Icons.arrow_downward_rounded,
+                            color: const Color(0xFF86EFAC),
+                            label: 'Pemasukan',
+                            value: hidden
+                                ? 'Rp •••••'
+                                : AppFormatters.compactRupiah(
+                                    finance.currentMonthIncome,
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _HeaderFlowPill(
+                            icon: Icons.arrow_upward_rounded,
+                            color: const Color(0xFFFCA5A5),
+                            label: 'Pengeluaran',
+                            value: hidden
+                                ? 'Rp •••••'
+                                : AppFormatters.compactRupiah(
+                                    finance.currentMonthExpense,
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildAccountsCarousel(FinanceState finance, bool hidden) {
-    final palettes = [
-      [const Color(0xFF1E3A8A), const Color(0xFF2563EB)],
-      [const Color(0xFF0F766E), const Color(0xFF14B8A6)],
-      [const Color(0xFF4C1D95), const Color(0xFF7C3AED)],
-      [const Color(0xFF10344B), const Color(0xFF1D4ED8)],
-    ];
+    final primaryColor = AppColors.primaryOf(context);
+    final surfaceColor = AppColors.surfaceOf(context);
+    final borderColor = AppColors.borderOf(context);
+    final textPrimary = AppColors.textPrimaryOf(context);
+    final textSecondary = AppColors.textSecondaryOf(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(
           title: 'Dompet & Rekening',
-          subtitle: 'Geser untuk lihat semua akun aktif',
           trailing: TextButton(
             onPressed: () => context.go('/profile-account'),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(0, 32),
+            ),
             child: const Text('Kelola'),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         SizedBox(
-          height: 128,
+          height: 106,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: finance.accounts.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
             itemBuilder: (_, idx) {
               final acc = finance.accounts[idx];
-              final colors = palettes[idx % palettes.length];
               return GestureDetector(
                 onTap: () => context.go('/profile-account'),
                 child: Container(
-                  width: 204,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
+                  width: 186,
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: colors,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: [
-                      BoxShadow(
-                        color: colors.first.withValues(alpha: 0.25),
-                        blurRadius: 12,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
+                    color: surfaceColor,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: borderColor),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -936,62 +824,60 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             width: 30,
                             height: 30,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.18),
+                              color: primaryColor.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(9),
                             ),
                             child: Icon(
                               BankData.iconForAccount(acc.name, acc.type),
-                              color: Colors.white,
+                              color: primaryColor,
                               size: 16,
                             ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(
-                              acc.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  acc.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: textPrimary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                Text(
+                                  acc.accountNumber.isNotEmpty
+                                      ? acc.accountNumber
+                                      : acc.type,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: textSecondary,
+                                    fontSize: 10.5,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            acc.accountNumber.isNotEmpty
-                                ? acc.accountNumber
-                                : acc.type,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.76),
-                              fontSize: 11,
-                            ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          hidden
+                              ? 'Rp •••••••'
+                              : AppFormatters.rupiah(acc.balance),
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: textPrimary,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
                           ),
-                          const SizedBox(height: 3),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              hidden
-                                  ? 'Rp •••••••'
-                                  : AppFormatters.rupiah(acc.balance),
-                              maxLines: 1,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 15.5,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
@@ -1151,7 +1037,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               const SizedBox(height: 3),
               Text(
                 message,
-                textAlign: TextAlign.justify,
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.4,
@@ -1261,66 +1146,35 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Widget _buildQuickActions() {
+    final primary = AppColors.primaryOf(context);
+    final accent = AppColors.accentOf(context);
     return SadarCard(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-      child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      child: Row(
         children: [
-          Row(
-            children: [
-              _QuickActionTile(
-                icon: Icons.receipt_long_rounded,
-                label: 'Catat Belanja',
-                color: AppColors.primaryLight,
-                onTap: () => context.go('/catat-keuangan'),
-              ),
-              _QuickActionTile(
-                icon: Icons.document_scanner_rounded,
-                label: 'Scan Struk AI',
-                color: AppColors.accent,
-                onTap: () => context.go('/catat-keuangan?scan=1'),
-              ),
-              _QuickActionTile(
-                icon: Icons.flag_rounded,
-                label: 'Target & Rutin',
-                color: const Color(0xFF0EA5E9),
-                onTap: () => context.push('/financial-plans'),
-              ),
-              _QuickActionTile(
-                icon: Icons.groups_rounded,
-                label: 'Split Bill',
-                color: AppColors.purple,
-                onTap: () => context.push('/debt-split'),
-              ),
-            ],
+          _QuickActionTile(
+            icon: Icons.document_scanner_outlined,
+            label: 'Scan Struk',
+            color: accent,
+            onTap: () => context.go('/catat-keuangan?scan=1'),
           ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              _QuickActionTile(
-                icon: Icons.health_and_safety_rounded,
-                label: 'Dana Darurat',
-                color: AppColors.success,
-                onTap: () => context.push('/financial-plans?tab=2'),
-              ),
-              _QuickActionTile(
-                icon: Icons.face_retouching_natural_rounded,
-                label: 'Avatar 2D',
-                color: const Color(0xFFF59E0B),
-                onTap: () => context.push('/profile-account/edit'),
-              ),
-              _QuickActionTile(
-                icon: Icons.insights_rounded,
-                label: 'Insight AI',
-                color: const Color(0xFFEC4899),
-                onTap: () => context.go('/behavior-insight'),
-              ),
-              _QuickActionTile(
-                icon: Icons.history_rounded,
-                label: 'Riwayat',
-                color: const Color(0xFF6366F1),
-                onTap: () => context.push('/financial-history'),
-              ),
-            ],
+          _QuickActionTile(
+            icon: Icons.flag_outlined,
+            label: 'Target & Rutin',
+            color: primary,
+            onTap: () => context.push('/financial-plans'),
+          ),
+          _QuickActionTile(
+            icon: Icons.groups_outlined,
+            label: 'Split Bill',
+            color: primary,
+            onTap: () => context.push('/debt-split'),
+          ),
+          _QuickActionTile(
+            icon: Icons.history_rounded,
+            label: 'Riwayat',
+            color: primary,
+            onTap: () => context.push('/financial-history'),
           ),
         ],
       ),
@@ -1615,7 +1469,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 const SizedBox(height: 3),
                 Text(
                   alert.message,
-                  textAlign: TextAlign.justify,
                   style: TextStyle(
                     fontSize: 12.5,
                     color: AppColors.textSecondaryOf(context),
@@ -1624,63 +1477,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSmartInsightCard(FinanceState finance) {
-    final rec = finance.behaviorPrediction?.recommendation ??
-        (finance.insights.isNotEmpty
-            ? finance.insights.first.description
-            : 'Catat transaksi harianmu secara rutin agar analisis AI dapat mendeteksi pola belanja lebih akurat.');
-    return SadarCard(
-      onTap: () => context.go('/behavior-insight'),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.lightbulb_outline_rounded,
-              color: AppColors.accentOf(context),
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Smart Insight',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                    color: AppColors.textPrimaryOf(context),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  rec,
-                  textAlign: TextAlign.justify,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: AppColors.textSecondaryOf(context),
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(
-            Icons.chevron_right_rounded,
-            color: AppColors.textMutedOf(context),
           ),
         ],
       ),
@@ -1723,11 +1519,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionHeader(
-            title: 'Arus Kas 6 Bulan Terakhir',
-            subtitle: 'Perbandingan pemasukan vs pengeluaran',
+          SectionHeader(
+            title: 'Arus Kas 6 Bulan',
+            subtitle: 'Pemasukan vs pengeluaran',
+            trailing: TextButton(
+              onPressed: () => context.go('/behavior-insight'),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(0, 32),
+              ),
+              child: const Text('Analisis'),
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(
             children: [
               const _LegendDot(color: AppColors.success, label: 'Pemasukan'),
@@ -1735,9 +1539,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               _LegendDot(color: expenseBarColor, label: 'Pengeluaran'),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           SizedBox(
-            height: 180,
+            height: 168,
             child: BarChart(
               BarChartData(
                 maxY: maxVal * 1.2,
@@ -1818,234 +1622,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildExpenseTrendCard(FinanceState finance) {
-    final now = DateTime.now();
-    final days = List.generate(
-      7,
-      (i) => DateTime(now.year, now.month, now.day).subtract(Duration(days: 6 - i)),
-    );
-    final spots = <FlSpot>[];
-    double maxY = 50000;
-    for (int i = 0; i < days.length; i++) {
-      final d = days[i];
-      final sum = finance.transactions
-          .where((t) =>
-              t.transactionDate.year == d.year &&
-              t.transactionDate.month == d.month &&
-              t.transactionDate.day == d.day)
-          .fold<double>(0, (s, t) => s + t.amount);
-      if (sum > maxY) maxY = sum;
-      spots.add(FlSpot(i.toDouble(), sum));
-    }
-
-    final gridColor = AppColors.borderOf(context);
-    final mutedColor = AppColors.textMutedOf(context);
-    final secondaryColor = AppColors.textSecondaryOf(context);
-
-    return SadarCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionHeader(
-            title: 'Tren Pengeluaran 7 Hari',
-            subtitle: 'Pantau laju belanja harianmu',
-          ),
-          const SizedBox(height: 18),
-          SizedBox(
-            height: 160,
-            child: LineChart(
-              LineChartData(
-                minY: 0,
-                maxY: maxY * 1.25,
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  getDrawingHorizontalLine: (_) =>
-                      FlLine(color: gridColor, strokeWidth: 1),
-                ),
-                borderData: FlBorderData(show: false),
-                titlesData: FlTitlesData(
-                  topTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  rightTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 48,
-                      getTitlesWidget: (v, _) => Text(
-                        AppFormatters.compactRupiah(v).replaceAll('Rp ', ''),
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: mutedColor,
-                        ),
-                      ),
-                    ),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      interval: 1,
-                      getTitlesWidget: (v, _) {
-                        final idx = v.toInt();
-                        if (idx < 0 || idx >= days.length) {
-                          return const SizedBox.shrink();
-                        }
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Text(
-                            '${days[idx].day}/${days[idx].month}',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: secondaryColor,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: spots,
-                    isCurved: true,
-                    color: AppColors.accent,
-                    barWidth: 3,
-                    dotData: const FlDotData(show: true),
-                    belowBarData: BarAreaData(
-                      show: true,
-                      color: AppColors.accent.withValues(alpha: 0.16),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCategoryDonutCard(FinanceState finance) {
-    final totals = finance.categoryTotalsCurrentMonth;
-    final sum = totals.values.fold<double>(0, (s, v) => s + v);
-
-    return SadarCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionHeader(
-            title: 'Distribusi Kategori Bulan Ini',
-            subtitle: 'Porsi Kebutuhan, Keinginan, dan Tabungan',
-          ),
-          const SizedBox(height: 16),
-          if (sum <= 0)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 18),
-              child: Center(
-                child: Text(
-                  'Belum ada pengeluaran tercatat bulan ini.',
-                  style: TextStyle(
-                    color: AppColors.textSecondaryOf(context),
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-            )
-          else
-            Row(
-              children: [
-                SizedBox(
-                  width: 130,
-                  height: 130,
-                  child: PieChart(
-                    PieChartData(
-                      centerSpaceRadius: 36,
-                      sectionsSpace: 3,
-                      sections: totals.entries
-                          .where((e) => e.value > 0)
-                          .map((e) {
-                        final pct = (e.value / sum * 100);
-                        return PieChartSectionData(
-                          value: e.value,
-                          color: CategoryHelpers.colorForGroup(e.key),
-                          radius: 26,
-                          title: '${pct.toStringAsFixed(0)}%',
-                          titleStyle: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 18),
-                Expanded(
-                  child: Column(
-                    children: totals.entries.map((e) {
-                      final pct = sum > 0 ? (e.value / sum * 100) : 0;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 10,
-                              height: 10,
-                              decoration: BoxDecoration(
-                                color: CategoryHelpers.colorForGroup(e.key),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                CategoryHelpers.labelForGroup(e.key),
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.textPrimaryOf(context),
-                                ),
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  AppFormatters.compactRupiah(e.value),
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimaryOf(context),
-                                  ),
-                                ),
-                                Text(
-                                  '${pct.toStringAsFixed(0)}%',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: AppColors.textMutedOf(context),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildRecentTransactionsCard(FinanceState finance, bool hidden) {
-    final recent = finance.transactions.take(6).toList();
+    final recent = finance.transactions.take(5).toList();
     return SadarCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2167,17 +1745,14 @@ class _QuickActionTile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 42,
+                height: 42,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: color.withValues(alpha: 0.28),
-                  ),
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: color, size: 21),
+                child: Icon(icon, color: color, size: 20),
               ),
               const SizedBox(height: 6),
               Text(
@@ -2187,7 +1762,7 @@ class _QuickActionTile extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textPrimaryOf(context),
                 ),
               ),

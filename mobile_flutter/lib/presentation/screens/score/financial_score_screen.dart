@@ -79,7 +79,6 @@ class FinancialScoreScreen extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         'Mode Offline: Menampilkan skor terakhir yang tersimpan di perangkat.',
-                        textAlign: TextAlign.justify,
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColors.textPrimaryOf(context),
@@ -178,24 +177,11 @@ class FinancialScoreScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '0-40 Perlu Perhatian  |  41-70 Cukup Sehat  |  71-100 Sehat',
+                    '0-40 Perlu Perhatian  •  41-70 Cukup Sehat  •  71-100 Sehat',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11.5,
                       color: AppColors.textMutedOf(context),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () =>
-                          _showShareableScoreCardDialog(context, ref),
-                      icon: const Icon(Icons.share_rounded, size: 17),
-                      label: const Text(
-                        'Bagikan Kartu Skor & Level (Tanpa Nominal)',
-                        style: TextStyle(fontSize: 12.5),
-                      ),
                     ),
                   ),
                 ],

@@ -499,10 +499,18 @@ class _RecordScreenState extends ConsumerState<RecordScreen>
           labelColor: AppColors.primaryOf(context),
           unselectedLabelColor: AppColors.textSecondaryOf(context),
           indicatorColor: AppColors.primaryOf(context),
+          labelStyle: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+          ),
+          unselectedLabelStyle: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w500,
+          ),
           tabs: const [
-            Tab(icon: Icon(Icons.receipt_long_rounded), text: 'Pengeluaran'),
-            Tab(icon: Icon(Icons.savings_rounded), text: 'Pemasukan'),
-            Tab(icon: Icon(Icons.swap_horiz_rounded), text: 'Transfer'),
+            Tab(text: 'Pengeluaran'),
+            Tab(text: 'Pemasukan'),
+            Tab(text: 'Transfer'),
           ],
         ),
       ),
@@ -523,89 +531,93 @@ class _RecordScreenState extends ConsumerState<RecordScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Receipt OCR Scanner Card
+          // Compact Receipt OCR Scanner Strip (keeps form immediately visible)
           SadarCard(
-            color: AppColors.isDark(context)
-                ? AppColors.darkPrimary.withValues(alpha: 0.1)
-                : AppColors.primary.withValues(alpha: 0.04),
-            borderColor: AppColors.isDark(context)
-                ? AppColors.darkPrimary.withValues(alpha: 0.3)
-                : AppColors.primary.withValues(alpha: 0.16),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(
-                      Icons.document_scanner_rounded,
-                      color: isOffline
-                          ? AppColors.warning
-                          : AppColors.accentOf(context),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Pindai Struk Belanja Otomatis',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                          color: AppColors.textPrimaryOf(context),
-                        ),
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: (isOffline
+                                ? AppColors.warning
+                                : AppColors.accentOf(context))
+                            .withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                    ),
-                    if (isOffline)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.warning.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: const Text(
-                          'Offline',
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.warning,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  isOffline
-                      ? 'Mode Offline: Pindai struk & kategori AI membutuhkan internet. Gunakan form manual di bawah, otomatis sinkron saat online.'
-                      : 'Ambil foto atau unggah gambar struk. Sistem akan mengisi nominal, merchant, kategori 50/30/20, dan tanggal secara otomatis.',
-                  textAlign: TextAlign.justify,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: AppColors.textSecondaryOf(context),
-                    height: 1.45,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: _scanning
-                            ? null
-                            : () => _pickAndScanReceipt(ImageSource.camera),
-                        icon: const Icon(Icons.camera_alt_rounded, size: 18),
-                        label: const Text('Kamera'),
+                      child: Icon(
+                        Icons.document_scanner_outlined,
+                        size: 19,
+                        color: isOffline
+                            ? AppColors.warning
+                            : AppColors.accentOf(context),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _scanning
-                            ? null
-                            : () => _pickAndScanReceipt(ImageSource.gallery),
-                        icon: const Icon(Icons.photo_library_rounded, size: 18),
-                        label: const Text('Galeri'),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Pindai Struk Otomatis',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                              color: AppColors.textPrimaryOf(context),
+                            ),
+                          ),
+                          Text(
+                            isOffline
+                                ? 'Offline - gunakan input manual'
+                                : 'Isi nominal & kategori otomatis',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.textSecondaryOf(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    FilledButton.tonalIcon(
+                      onPressed: _scanning
+                          ? null
+                          : () => _pickAndScanReceipt(ImageSource.camera),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                        minimumSize: const Size(0, 34),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      icon: const Icon(Icons.camera_alt_outlined, size: 16),
+                      label: const Text(
+                        'Kamera',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    IconButton(
+                      tooltip: 'Pilih dari Galeri',
+                      onPressed: _scanning
+                          ? null
+                          : () => _pickAndScanReceipt(ImageSource.gallery),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.subtleOf(context),
+                        minimumSize: const Size(36, 36),
+                      ),
+                      icon: Icon(
+                        Icons.photo_library_outlined,
+                        size: 18,
+                        color: AppColors.textPrimaryOf(context),
                       ),
                     ),
                   ],

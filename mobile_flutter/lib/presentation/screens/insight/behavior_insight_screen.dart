@@ -121,7 +121,6 @@ class BehaviorInsightScreen extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         'Mode Offline: Menampilkan analisis tersimpan. Pembaruan analisis AI membutuhkan internet.',
-                        textAlign: TextAlign.justify,
                         style: TextStyle(fontSize: 12, color: textPrimary),
                       ),
                     ),
@@ -176,7 +175,6 @@ class BehaviorInsightScreen extends ConsumerWidget {
                   Text(
                     prediction?.recommendation ??
                         'Pola belanjamu sedang dianalisis. Catat transaksi secara rutin untuk mendapatkan masukan yang lebih personal dan terukur sesuai metode anggaran 50/30/20.',
-                    textAlign: TextAlign.justify,
                     style: TextStyle(
                       fontSize: 13.5,
                       color: textPrimary,
@@ -599,7 +597,6 @@ class BehaviorInsightScreen extends ConsumerWidget {
                         children: [
                           Text(
                             'Sistem AI SADAR Finance menganalisis riwayat pemasukan, pengeluaran, dan rasio 50/30/20 Anda secara berkala. Tekan tombol pembaruan di pojok kanan atas atau catat transaksi baru untuk menghasilkan insight perilaku terkini.',
-                            textAlign: TextAlign.justify,
                             style: TextStyle(
                               fontSize: 12.5,
                               color: textSecondary,
@@ -654,7 +651,6 @@ class BehaviorInsightScreen extends ConsumerWidget {
                                   const SizedBox(height: 4),
                                   Text(
                                     ins.description,
-                                    textAlign: TextAlign.justify,
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       color: textSecondary,

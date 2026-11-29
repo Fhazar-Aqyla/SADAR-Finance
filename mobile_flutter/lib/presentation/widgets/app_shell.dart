@@ -32,18 +32,20 @@ class AppShell extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surfaceOf(context),
           border: Border(top: BorderSide(color: AppColors.borderOf(context))),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.06),
-              blurRadius: 16,
-              offset: const Offset(0, -4),
-            ),
-          ],
+          boxShadow: isDark
+              ? const []
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.03),
+                    blurRadius: 10,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
         ),
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: 68,
+            height: 64,
             child: Row(
               children: [
                 _NavItem(
@@ -63,41 +65,38 @@ class AppShell extends StatelessWidget {
                 Expanded(
                   child: GestureDetector(
                     onTap: () => _onTap(2),
+                    behavior: HitTestBehavior.opaque,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Container(
-                          width: 48,
-                          height: 44,
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          width: 46,
+                          height: 36,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.primary, AppColors.accent],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(15),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.accent.withValues(alpha: 0.32),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                            color: isDark
+                                ? AppColors.accent
+                                : AppColors.brandNavy,
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
                             Icons.add_rounded,
                             color: Colors.white,
-                            size: 26,
+                            size: 22,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 3),
                         Text(
                           'Catat',
                           style: TextStyle(
                             fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: current == 2
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                             color: current == 2
-                                ? AppColors.accent
+                                ? (isDark
+                                    ? AppColors.darkAccent
+                                    : AppColors.brandNavy)
                                 : AppColors.textMutedOf(context),
                           ),
                         ),
@@ -146,44 +145,38 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppColors.isDark(context);
-    final activeColor = isDark ? AppColors.accent : AppColors.primary;
+    final activeColor = isDark ? AppColors.darkAccent : AppColors.brandNavy;
     final color = selected ? activeColor : AppColors.textMutedOf(context);
 
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AnimatedScale(
-              scale: selected ? 1.06 : 1.0,
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutBack,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? activeColor.withValues(alpha: 0.13)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  selected ? icon : inactiveIcon,
-                  color: color,
-                  size: 22,
-                ),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+              decoration: BoxDecoration(
+                color: selected
+                    ? activeColor.withValues(alpha: 0.1)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                selected ? icon : inactiveIcon,
+                color: color,
+                size: 21,
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 3),
             Text(
               label,
               style: TextStyle(
                 fontSize: 10.5,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 color: color,
               ),
             ),

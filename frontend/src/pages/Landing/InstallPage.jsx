@@ -14,13 +14,13 @@ import { FooterSection } from "./OnePage/components/FooterSection";
 
 const DEFAULT_META = {
   latestVersion: "3.0.0",
-  buildNumber: 14,
-  downloadUrl: "https://sadar-finance.web.id/downloads/sadar-finance-v3.0.0.apk?v=3.0.0-b14",
+  buildNumber: 15,
+  downloadUrl: "https://sadar-finance.web.id/downloads/sadar-finance-v3.0.0.apk?v=3.0.0-b15",
   releaseNotes: [
-    "Rilis Utama SADAR Finance V 3.0.0 Stable: Push Notification Android Native dengan Deep-Link Navigasi Instan",
-    "Mesin Pengingat Otomatis Terjadwal (Tagihan Rutin & Jatuh Tempo Piutang) + Kartu Pencapaian Skor Finansial (PNG)",
-    "Kartu Posisi Kekayaan Bersih (Net Worth Tracker), Batas Aman Belanja Harian, & Mode Kalender Arus Kas Interaktif",
-    "Panel Developer V 3.0 Penuh: Live API Request Logs, 1-Klik Backup Database JSON, & Pengujian Push Real-Time",
+    "Penyempurnaan UI/UX Mobile Rapi & Minimalis: Beranda lebih tenang, Dompet & Rekening bersih tanpa gradasi berlebihan",
+    "Form Catat Keuangan Lebih Cepat: Strip Pindai Struk OCR ringkas di atas sehingga input nominal langsung terlihat",
+    "Halaman Profil Terstruktur: Akun Keuangan & Budget 50/30/20 diprioritaskan di atas, Pencapaian & Streak diringkas rapi",
+    "Terhubung penuh dengan dataset 9.579 transaksi Indonesia untuk kategorisasi AI, OCR merchant, & proyeksi perilaku akurat",
   ],
 };
 

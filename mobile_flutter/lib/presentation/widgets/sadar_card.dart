@@ -11,7 +11,7 @@ class SadarCard extends StatefulWidget {
   const SadarCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(18),
+    this.padding = const EdgeInsets.all(16),
     this.color,
     this.borderColor,
     this.onTap,
@@ -28,27 +28,21 @@ class _SadarCardState extends State<SadarCard> {
   Widget build(BuildContext context) {
     final isDark = AppColors.isDark(context);
     final container = AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 180),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
         color: widget.color ?? AppColors.surfaceOf(context),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: widget.borderColor ?? AppColors.borderOf(context),
         ),
         boxShadow: isDark
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.22),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ]
+            ? const []
             : [
                 BoxShadow(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.025),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
                 ),
               ],
       ),
@@ -57,8 +51,8 @@ class _SadarCardState extends State<SadarCard> {
 
     if (widget.onTap == null) return container;
     return AnimatedScale(
-      scale: _pressed ? 0.984 : 1.0,
-      duration: const Duration(milliseconds: 130),
+      scale: _pressed ? 0.99 : 1.0,
+      duration: const Duration(milliseconds: 120),
       curve: Curves.easeOutCubic,
       child: Material(
         color: Colors.transparent,
@@ -69,7 +63,7 @@ class _SadarCardState extends State<SadarCard> {
               setState(() => _pressed = v);
             }
           },
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           child: container,
         ),
       ),
@@ -101,10 +95,10 @@ class SectionHeader extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.textPrimaryOf(context),
-                  letterSpacing: -0.2,
+                  letterSpacing: -0.15,
                 ),
               ),
               if (subtitle != null) ...[
