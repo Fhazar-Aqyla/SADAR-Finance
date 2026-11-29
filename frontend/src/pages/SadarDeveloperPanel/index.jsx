@@ -48,6 +48,7 @@ import {
 import { analyticsApi, appApi, authApi } from "../../Components/services/api";
 import { getStoredAuthUser } from "../../helpers/auth-storage";
 import "../SadarShared/sadar-pages.css";
+import "./developer-panel.css";
 
 const AFFECTED_FEATURES = [
   {
@@ -136,16 +137,16 @@ const SadarDeveloperPanel = () => {
   // OTA Version Manager & APK Upload state
   const [versionForm, setVersionForm] = useState({
     latestVersion: "3.0.0",
-    buildNumber: 14,
+    buildNumber: 15,
     minVersion: "1.0.0",
     forceUpdate: false,
     downloadUrl:
-      "https://sadar-finance.web.id/downloads/sadar-finance-v3.0.0.apk?v=3.0.0-b14",
+      "https://sadar-finance.web.id/downloads/sadar-finance-v3.0.0.apk?v=3.0.0-b15",
     releaseNotesText: [
-      "Rilis Utama SADAR Finance V 3.0.0 Stable: Push Notification Android Native dengan Deep-Link Navigasi Instan",
-      "Mesin Pengingat Otomatis Terjadwal (Tagihan Rutin & Jatuh Tempo Piutang) + Kartu Pencapaian Skor Finansial (PNG)",
-      "Kartu Posisi Kekayaan Bersih (Net Worth Tracker), Batas Aman Belanja Harian, & Mode Kalender Arus Kas Interaktif",
-      "Panel Developer V 3.0 Penuh: Live API Request Logs, 1-Klik Backup Database JSON, & Pengujian Push Real-Time",
+      "Penyempurnaan UI/UX Mobile Rapi & Minimalis: Beranda lebih tenang, Dompet & Rekening bersih tanpa gradasi berlebihan",
+      "Form Catat Keuangan Lebih Cepat: Strip Pindai Struk OCR ringkas di atas sehingga input nominal langsung terlihat",
+      "Halaman Profil Terstruktur: Akun Keuangan & Budget 50/30/20 diprioritaskan di atas, Pencapaian & Streak diringkas rapi",
+      "Terhubung penuh dengan dataset 9.579 transaksi Indonesia untuk kategorisasi AI, OCR merchant, & proyeksi perilaku akurat",
     ].join("\n"),
   });
   const [isSavingVersion, setIsSavingVersion] = useState(false);
@@ -156,10 +157,10 @@ const SadarDeveloperPanel = () => {
   const [broadcasts, setBroadcasts] = useState([]);
   const [bcastForm, setBcastForm] = useState({
     id: `bcast-${Date.now()}`,
-    badge: "RILIS UTAMA V 2.0.0",
-    title: "SADAR Finance V 2.0.0 Resmi Hadir di Web & Android!",
+    badge: "RILIS UTAMA V 3.0.0",
+    title: "SADAR Finance V 3.0.0 Resmi Hadir di Web & Android!",
     message:
-      "Kini dilengkapi Push Notification Android, Kartu Posisi Kekayaan Bersih (Net Worth), Batas Aman Belanja Harian, Mode Kalender Arus Kas, & Cetak e-Statement PDF.",
+      "Kini dilengkapi Push Notification Android, Kartu Posisi Kekayaan Bersih (Net Worth), Batas Aman Belanja Harian, Dataset 9.579 Transaksi, & UI Mobile Rapi.",
     type: "promo",
     active: true,
     bannerUrl: "",
@@ -844,13 +845,13 @@ const SadarDeveloperPanel = () => {
 
   if (isLoading) {
     return (
-      <div className="page-content sadar-page">
+      <div className="page-content sadar-page sadar-dev-page">
         <Container fluid>
           <Card className="sadar-panel p-5 text-center">
             <div className="d-flex flex-column align-items-center gap-3">
               <Spinner color="primary" />
-              <h5 className="mb-0">
-                Memuat Panel Developer SADAR Finance V 2.0...
+              <h5 className="mb-0 dev-text-strong">
+                Memuat Panel Developer SADAR Finance V 3.0...
               </h5>
             </div>
           </Card>
@@ -861,7 +862,7 @@ const SadarDeveloperPanel = () => {
 
   if (accessDenied) {
     return (
-      <div className="page-content sadar-page">
+      <div className="page-content sadar-page sadar-dev-page">
         <Container fluid>
           <Card className="sadar-panel p-5 text-center">
             <ShieldAlert className="mx-auto text-danger mb-3" size={44} />
@@ -898,128 +899,145 @@ const SadarDeveloperPanel = () => {
     {
       id: "telemetry",
       label: "Telemetri & Server",
+      count: null,
       icon: Server,
     },
     {
       id: "pushlab",
-      label: `Push Notif & Testing Lab (${pushHistory.length})`,
+      label: "Push & Testing Lab",
+      count: pushHistory.length,
       icon: Bell,
     },
     {
       id: "ota",
-      label: `Rilis OTA & APK (v${versionForm.latestVersion})`,
+      label: "Rilis OTA & APK",
+      count: `v${versionForm.latestVersion}`,
       icon: Rocket,
     },
     {
       id: "broadcast",
-      label: `Broadcast & Gate (${broadcasts.filter((b) => b.active).length})`,
+      label: "Broadcast & Gate",
+      count: broadcasts.filter((b) => b.active).length,
       icon: Wrench,
     },
     {
       id: "users",
-      label: `Manajemen Pengguna (${usersList.length || db.counts?.users || 0})`,
+      label: "Pengguna",
+      count: usersList.length || db.counts?.users || 0,
       icon: Users,
     },
   ];
 
   return (
-    <div className="page-content sadar-page">
+    <div className="page-content sadar-page sadar-dev-page">
       <Container fluid>
-        {/* Header Panel Developer — Clean, Single-Row Actions */}
-        <div className="sadar-page-header align-items-center mb-3">
-          <div>
-            <div className="d-flex align-items-center gap-2 flex-wrap mb-1">
-              <Badge color="primary" className="bg-primary-subtle text-primary">
-                SADAR Finance V {srv.apiVersion || "2.0.0"}
-              </Badge>
-              <Badge color="success" className="bg-success-subtle text-success">
-                Developer Control Center
-              </Badge>
+        {/* Clean 2-Tier Executive Header */}
+        <div className="dev-hero-card">
+          <div className="dev-hero-top">
+            <div className="dev-hero-title-group">
+              <div className="dev-hero-title-row">
+                <h1 className="dev-hero-title">Panel Developer</h1>
+                <span className="dev-version-pill">
+                  <span className="dev-status-dot" />
+                  V {srv.apiVersion || "3.0.0"} • Build #{versionForm.buildNumber}
+                </span>
+              </div>
+              <p className="dev-hero-subtitle">
+                Pusat kendali telemetri server &amp; PostgreSQL, distribusi OTA APK,
+                push notification, maintenance gate, dan manajemen pengguna.
+              </p>
             </div>
-            <h1>Panel Developer &amp; Pusat Kendali</h1>
-            <p className="mb-0">
-              Kelola OTA Update APK, Telemetri Server &amp; PostgreSQL,
-              Maintenance Gate Fitur, Broadcast Banner, dan Akun Pengguna secara
-              real-time.
-            </p>
+
+            <div className="dev-hero-primary-actions">
+              <Button
+                color="light"
+                size="sm"
+                className="dev-action-btn"
+                onClick={() => {
+                  loadAllDeveloperData(true);
+                  handleRunDiagnostics();
+                }}
+                disabled={isRefreshing}
+              >
+                <RefreshCw
+                  size={14}
+                  className={isRefreshing ? "spin" : ""}
+                />
+                <span>{isRefreshing ? "Menyegarkan..." : "Refresh"}</span>
+              </Button>
+              <Button
+                tag="a"
+                href="/api-docs"
+                target="_blank"
+                rel="noreferrer"
+                color="primary"
+                size="sm"
+                className="fw-semibold d-inline-flex align-items-center gap-1 px-3"
+                style={{ borderRadius: 9, paddingTop: "0.4rem", paddingBottom: "0.4rem" }}
+              >
+                <ExternalLink size={14} />
+                <span>Swagger API Docs</span>
+              </Button>
+            </div>
           </div>
-          <div className="d-flex align-items-center gap-2 flex-shrink-0 flex-wrap">
-            <Button
-              color="light"
-              size="sm"
-              className="sadar-table-action fw-semibold d-inline-flex align-items-center gap-1"
-              onClick={handleRunCronReminders}
-              disabled={isRunningCron}
-            >
-              <Sparkles size={14} className="text-warning" />
-              <span>{isRunningCron ? "Memeriksa..." : "Jalankan Cron Reminder"}</span>
-            </Button>
-            <Button
-              color="light"
-              size="sm"
-              className="sadar-table-action fw-semibold d-inline-flex align-items-center gap-1"
-              onClick={handleExportDbBackup}
-              disabled={isExportingBackup}
-            >
-              <Download size={14} className="text-primary" />
-              <span>{isExportingBackup ? "Mengekspor..." : "Backup DB (JSON)"}</span>
-            </Button>
-            <Button
-              color="light"
-              size="sm"
-              className="sadar-table-action fw-semibold d-inline-flex align-items-center gap-1"
-              onClick={handleReseedDemo}
-              disabled={isReseedingDemo}
-            >
-              <Database size={14} className="text-success" />
-              <span>{isReseedingDemo ? "Memproses..." : "Re-Seed Demo"}</span>
-            </Button>
-            <Button
-              color="light"
-              size="sm"
-              className="sadar-table-action fw-semibold d-inline-flex align-items-center gap-1"
-              onClick={handleTestWebPush}
-            >
-              <Bell size={14} />
-              <span>Tes Push Browser</span>
-            </Button>
-            <Button
-              color="light"
-              size="sm"
-              className="sadar-table-action fw-semibold d-inline-flex align-items-center gap-1"
-              onClick={() => {
-                loadAllDeveloperData(true);
-                handleRunDiagnostics();
-              }}
-              disabled={isRefreshing}
-            >
-              <RefreshCw
-                size={14}
-                className={isRefreshing ? "spin" : ""}
-              />
-              <span>{isRefreshing ? "Menyegarkan..." : "Refresh"}</span>
-            </Button>
-            <Button
-              tag="a"
-              href="/api-docs"
-              target="_blank"
-              rel="noreferrer"
-              color="primary"
-              size="sm"
-              className="fw-semibold d-inline-flex align-items-center gap-1"
-            >
-              <ExternalLink size={14} />
-              <span>Swagger API Docs</span>
-            </Button>
+
+          {/* Dedicated Quick Operations Toolbar */}
+          <div className="dev-hero-toolbar">
+            <div className="dev-toolbar-buttons">
+              <span className="dev-toolbar-label">Aksi Cepat:</span>
+              <Button
+                color="light"
+                size="sm"
+                className="dev-action-btn"
+                onClick={handleRunCronReminders}
+                disabled={isRunningCron}
+              >
+                <Sparkles size={14} className="text-warning" />
+                <span>
+                  {isRunningCron ? "Memeriksa..." : "Jalankan Cron Reminder"}
+                </span>
+              </Button>
+              <Button
+                color="light"
+                size="sm"
+                className="dev-action-btn"
+                onClick={handleExportDbBackup}
+                disabled={isExportingBackup}
+              >
+                <Download size={14} className="text-primary" />
+                <span>
+                  {isExportingBackup ? "Mengekspor..." : "Backup DB (JSON)"}
+                </span>
+              </Button>
+              <Button
+                color="light"
+                size="sm"
+                className="dev-action-btn"
+                onClick={handleReseedDemo}
+                disabled={isReseedingDemo}
+              >
+                <Database size={14} className="text-success" />
+                <span>{isReseedingDemo ? "Memproses..." : "Re-Seed Demo"}</span>
+              </Button>
+              <Button
+                color="light"
+                size="sm"
+                className="dev-action-btn"
+                onClick={handleTestWebPush}
+              >
+                <Bell size={14} className="text-info" />
+                <span>Tes Push Browser</span>
+              </Button>
+            </div>
           </div>
         </div>
 
         {notice && (
           <Alert
             color={notice.color}
-            className="d-flex align-items-center justify-content-between py-2 px-3 mb-3"
+            className="d-flex align-items-center justify-content-between py-2 px-3 mb-3 rounded-3"
           >
-            <span>{notice.text}</span>
+            <span className="fs-13">{notice.text}</span>
             <Button
               close
               onClick={() => setNotice(null)}
@@ -1028,31 +1046,26 @@ const SadarDeveloperPanel = () => {
           </Alert>
         )}
 
-        {/* Symmetrical 4-Column Segmented Navigation Bar */}
-        <div
-          className="sadar-mode-toggle mb-3"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
-            gap: "0.35rem",
-            padding: "0.35rem",
-          }}
-        >
+        {/* Clean Single-Row 5-Tab Segmented Navigation Bar */}
+        <div className="dev-tabbar" role="tablist">
           {tabs.map((t) => {
             const Icon = t.icon;
             const isAct = activeTab === t.id;
             return (
-              <Button
+              <button
                 key={t.id}
                 type="button"
-                className={`d-flex align-items-center justify-content-center gap-2 py-2 px-3 ${
-                  isAct ? "active" : ""
-                }`}
+                role="tab"
+                aria-selected={isAct}
+                className={`dev-tab-btn ${isAct ? "active" : ""}`}
                 onClick={() => setActiveTab(t.id)}
               >
                 <Icon size={15} />
-                <span className="text-truncate">{t.label}</span>
-              </Button>
+                <span>{t.label}</span>
+                {t.count !== null && t.count !== undefined && (
+                  <span className="dev-tab-count">{t.count}</span>
+                )}
+              </button>
             );
           })}
         </div>
@@ -1209,26 +1222,24 @@ const SadarDeveloperPanel = () => {
                         },
                       ].map((stat) => (
                         <Col sm={4} xs={6} key={stat.label}>
-                          <div className="sadar-insight-item d-block p-2.5">
-                            <span className="text-muted fs-11 d-block">
+                          <div className="dev-stat-tile">
+                            <span className="dev-stat-tile-label">
                               {stat.label}
                             </span>
-                            <strong className="fs-18 text-dark mt-1">
-                              {stat.val}
-                            </strong>
+                            <div className="dev-stat-tile-val">{stat.val}</div>
                           </div>
                         </Col>
                       ))}
                     </Row>
 
                     <div className="d-flex align-items-center justify-content-between mb-2">
-                      <strong className="fs-13">
+                      <strong className="fs-13 dev-text-strong">
                         File APK di Direktori `/downloads`
                       </strong>
                       <Button
                         size="sm"
                         color="light"
-                        className="sadar-table-action py-1 px-2 fs-12"
+                        className="dev-action-btn py-1 px-2 fs-12"
                         onClick={() => setActiveTab("ota")}
                       >
                         Kelola / Upload APK →
@@ -1239,13 +1250,13 @@ const SadarDeveloperPanel = () => {
                       storage.apkFiles.map((apk) => (
                         <div
                           key={apk.filename}
-                          className="sadar-insight-item d-block mb-2"
+                          className="dev-subbox mb-2"
                         >
                           <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
                             <strong className="fs-13 text-primary mb-0">
                               {apk.filename}
                             </strong>
-                            <div className="d-flex align-items-center gap-1.5">
+                            <div className="d-flex align-items-center gap-2">
                               <Badge
                                 color="success"
                                 className="bg-success-subtle text-success"
@@ -1256,7 +1267,7 @@ const SadarDeveloperPanel = () => {
                                 <Button
                                   size="sm"
                                   color="light"
-                                  className="sadar-table-action py-0 px-2 fs-11"
+                                  className="dev-action-btn py-0 px-2 fs-11"
                                   onClick={() => {
                                     navigator.clipboard?.writeText(apk.sha256);
                                     setNotice({
@@ -1265,24 +1276,24 @@ const SadarDeveloperPanel = () => {
                                     });
                                   }}
                                 >
-                                  <Copy size={12} className="me-1" />
-                                  Salin SHA-256
+                                  <Copy size={12} />
+                                  <span>SHA-256</span>
                                 </Button>
                               )}
                               <a
                                 href={`/downloads/${apk.filename}`}
-                                className="btn btn-sm btn-primary py-0 px-2 fs-11"
+                                className="btn btn-sm btn-primary py-0 px-2 fs-11 d-inline-flex align-items-center gap-1"
                                 download
                               >
-                                <Download size={12} className="me-1" />
-                                Unduh
+                                <Download size={12} />
+                                <span>Unduh</span>
                               </a>
                             </div>
                           </div>
                           <div className="text-muted fs-11 font-monospace text-truncate">
                             SHA-256: {apk.sha256 || "-"}
                           </div>
-                          <div className="text-muted fs-11 mt-0.5">
+                          <div className="text-muted fs-11 mt-1">
                             Diperbarui: {formatDateTime(apk.updatedAt)}
                           </div>
                         </div>
@@ -1321,25 +1332,25 @@ const SadarDeveloperPanel = () => {
                     </Button>
                   </CardHeader>
                   <CardBody>
-                    <div className="sadar-insight-item d-block mb-3">
-                      <div className="d-flex justify-content-between fs-12 mb-1.5">
-                        <span className="text-muted">Sistem Operasi VPS:</span>
-                        <strong className="mb-0">
+                    <div className="dev-subbox mb-3">
+                      <div className="d-flex justify-content-between align-items-center gap-2 fs-12 mb-2">
+                        <span className="text-muted">Sistem Operasi VPS</span>
+                        <strong className="mb-0 dev-text-strong">
                           {srv.platform || "Linux x64"}
                         </strong>
                       </div>
-                      <div className="d-flex justify-content-between fs-12 mb-1.5">
-                        <span className="text-muted">Groq Vision Model:</span>
-                        <strong className="mb-0 font-monospace">
+                      <div className="d-flex justify-content-between align-items-center gap-2 fs-12 mb-2">
+                        <span className="text-muted">Groq Vision Model</span>
+                        <strong className="mb-0 font-monospace text-truncate dev-text-strong">
                           {ai.groqVisionModel ||
                             "meta-llama/llama-4-scout-17b-16e-instruct"}
                         </strong>
                       </div>
-                      <div className="d-flex justify-content-between fs-12">
+                      <div className="d-flex justify-content-between align-items-center gap-2 fs-12">
                         <span className="text-muted">
-                          Hugging Face OCR Space:
+                          Hugging Face OCR Space
                         </span>
-                        <strong className="mb-0 font-monospace">
+                        <strong className="mb-0 font-monospace text-truncate dev-text-strong">
                           {ai.hfOcrUrl || "https://fhazara-sadar-ocr.hf.space"}
                         </strong>
                       </div>
@@ -1349,15 +1360,17 @@ const SadarDeveloperPanel = () => {
                       {(pingResult || []).map((r) => (
                         <div
                           key={r.url}
-                          className="sadar-insight-item d-flex align-items-center justify-content-between py-2.5 px-3"
+                          className="dev-subbox d-flex align-items-center justify-content-between gap-2 py-2 px-3"
                         >
-                          <div>
-                            <strong className="fs-13 mb-0">{r.name}</strong>
-                            <span className="text-muted fs-11 font-monospace d-block">
+                          <div className="min-w-0">
+                            <strong className="fs-13 mb-0 d-block dev-text-strong">
+                              {r.name}
+                            </strong>
+                            <span className="text-muted fs-11 font-monospace d-block text-truncate">
                               {r.url} • {r.summary}
                             </span>
                           </div>
-                          <div className="d-flex align-items-center gap-2">
+                          <div className="d-flex align-items-center gap-2 flex-shrink-0">
                             <Badge
                               color={r.ok ? "success" : "danger"}
                               className={`bg-${
@@ -1473,11 +1486,11 @@ const SadarDeveloperPanel = () => {
               </CardHeader>
               <CardBody className="p-0">
                 <div
-                  className="table-responsive"
-                  style={{ maxHeight: 320, overflowY: "auto" }}
+                  className="table-responsive dev-sticky-head"
+                  style={{ maxHeight: 340, overflowY: "auto" }}
                 >
                   <Table className="table-hover align-middle mb-0">
-                    <thead className="table-light">
+                    <thead>
                       <tr>
                         <th className="ps-3">Waktu</th>
                         <th>Klien</th>
@@ -1721,18 +1734,18 @@ const SadarDeveloperPanel = () => {
                     </h4>
                     <p className="text-muted mb-0">
                       Unggah file `.apk` langsung dari browser ke server
-                      `/downloads/sadar-finance-v2.0.0.apk`
+                      `/downloads/sadar-finance-v3.0.0.apk`
                     </p>
                   </div>
                 </CardHeader>
                 <CardBody>
-                  <div className="sadar-insight-item d-block text-center p-4 mb-3">
-                    <UploadCloud size={36} className="text-primary mb-2" />
-                    <strong className="fs-14">
+                  <div className="dev-subbox text-center p-4 mb-3">
+                    <UploadCloud size={34} className="text-primary mb-2" />
+                    <strong className="fs-14 d-block dev-text-strong">
                       Pilih File `app-release.apk`
                     </strong>
                     <p className="text-muted fs-12 mt-1 mb-3">
-                      Server akan otomatis memperbarui `sadar-finance-v2.0.0.apk`
+                      Server akan otomatis memperbarui `sadar-finance-v3.0.0.apk`
                       dan `sadar-finance-latest.apk` serta menghitung SHA-256
                       baru.
                     </p>
@@ -2104,7 +2117,7 @@ const SadarDeveloperPanel = () => {
                             className="sadar-insight-item d-block"
                           >
                             <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
-                              <div className="d-flex align-items-center gap-1.5 flex-wrap">
+                              <div className="d-flex align-items-center gap-2 flex-wrap">
                                 <Badge
                                   color={item.active ? "success" : "secondary"}
                                   className={`bg-${
@@ -2265,7 +2278,7 @@ const SadarDeveloperPanel = () => {
                         return (
                           <tr key={u.id}>
                             <td>
-                              <div className="fw-bold text-dark">
+                              <div className="fw-bold dev-text-strong">
                                 {fullName}
                               </div>
                               <div className="text-muted fs-11">
@@ -2298,7 +2311,7 @@ const SadarDeveloperPanel = () => {
                               </span>
                             </td>
                             <td className="text-end">
-                              <div className="fw-bold text-dark">
+                              <div className="fw-bold dev-text-strong">
                                 {rupiah(u.total_balance || 0)}
                               </div>
                               <div className="text-muted fs-11">
@@ -2427,8 +2440,8 @@ const SadarDeveloperPanel = () => {
                     {
                       badge: "Pengumuman Resmi",
                       tone: "success",
-                      title: "SADAR Finance V 2.0.0 Aktif!",
-                      body: "Selamat! Fitur Kartu Net Worth, Kalender Arus Kas, Cetak e-Statement PDF, dan Push Notification siap digunakan.",
+                      title: "SADAR Finance V 3.0.0 Aktif!",
+                      body: "Selamat! Fitur Kartu Net Worth, Dataset 9.579 Transaksi, Cetak e-Statement PDF, dan Push Notification siap digunakan.",
                       category: "promo",
                       actionRoute: "/dashboard",
                     },
@@ -2629,7 +2642,7 @@ const SadarDeveloperPanel = () => {
                           <Button
                             type="submit"
                             color="primary"
-                            className="px-4 fw-semibold d-inline-flex align-items-center gap-1.5"
+                            className="px-4 fw-semibold d-inline-flex align-items-center gap-2"
                             disabled={isSendingPush}
                           >
                             <Send size={15} />
@@ -2642,7 +2655,7 @@ const SadarDeveloperPanel = () => {
                           <Button
                             type="button"
                             color="light"
-                            className="sadar-table-action fw-semibold"
+                            className="dev-action-btn"
                             onClick={handleTestWebPush}
                           >
                             Tes Izin Notifikasi Browser Lokal
@@ -2770,7 +2783,7 @@ const SadarDeveloperPanel = () => {
                       <Button
                         color="light"
                         size="sm"
-                        className="sadar-table-action w-100 fw-semibold d-flex align-items-center justify-content-center gap-1.5"
+                        className="dev-action-btn w-100 justify-content-center"
                         onClick={handleRunEmailStatementTest}
                         disabled={isTestingEmail}
                       >
@@ -2808,21 +2821,21 @@ const SadarDeveloperPanel = () => {
                   </h4>
                   <p className="text-muted mb-0">
                     Daftar antrean Push Notification aktif yang diambil otomatis
-                    oleh Aplikasi Android V 2.0 dan Lonceng Web App
+                    oleh Aplikasi Android V 3.0 dan Lonceng Web App
                   </p>
                 </div>
               </CardHeader>
-              <CardBody className="pt-0">
-                <div className="table-responsive sadar-table-wrap">
-                  <Table className="sadar-table align-middle mb-0">
+              <CardBody className="p-0">
+                <div className="table-responsive">
+                  <Table className="table-hover align-middle mb-0">
                     <thead>
                       <tr>
-                        <th>Waktu Kirim</th>
+                        <th className="ps-3">Waktu Kirim</th>
                         <th>Target</th>
                         <th>Kategori</th>
                         <th>Judul &amp; Isi Pesan Push</th>
                         <th>Rute</th>
-                        <th className="text-end">Aksi</th>
+                        <th className="pe-3 text-end">Aksi</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2839,7 +2852,7 @@ const SadarDeveloperPanel = () => {
                       ) : (
                         pushHistory.map((p) => (
                           <tr key={p.id}>
-                            <td className="text-muted fs-12 whitespace-nowrap">
+                            <td className="ps-3 text-muted fs-12 text-nowrap">
                               {formatDateTime(p.sentAt)}
                             </td>
                             <td>
@@ -2884,17 +2897,17 @@ const SadarDeveloperPanel = () => {
                               </Badge>
                             </td>
                             <td>
-                              <div className="fw-bold text-dark fs-13">
+                              <div className="fw-bold dev-text-strong fs-13">
                                 {p.title}
                               </div>
                               <div className="text-muted fs-12">
                                 {p.body || p.message}
                               </div>
                             </td>
-                            <td className="font-monospace fs-12 text-muted">
+                            <td className="font-monospace fs-12 text-muted text-nowrap">
                               {p.actionRoute || "/dashboard"}
                             </td>
-                            <td className="text-end">
+                            <td className="pe-3 text-end text-nowrap">
                               <div className="d-inline-flex align-items-center gap-1">
                                 <Button
                                   size="sm"
