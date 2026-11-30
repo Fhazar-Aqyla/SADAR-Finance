@@ -105,7 +105,7 @@ class _SadarFinanceAppState extends ConsumerState<SadarFinanceApp>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    latest['title'] ?? 'SADAR Finance V 3.0',
+                    latest['title'] ?? 'SADAR Finance V 1 Early Access',
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,

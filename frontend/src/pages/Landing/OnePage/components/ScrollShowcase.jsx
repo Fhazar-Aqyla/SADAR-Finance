@@ -65,7 +65,7 @@ export const ScrollShowcase = () => {
       >
         <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-50 text-[#1E3A8A] dark:bg-blue-950/60 dark:text-sky-300 text-xs font-bold uppercase tracking-wider mb-4 shadow-xs border border-blue-100 dark:border-blue-900/40">
           <Layers className="w-3.5 h-3.5" />
-          SADAR Finance V 3.0 • Dashboard Preview
+          SADAR Finance V 1 Early Access • Dashboard Preview
         </div>
         <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
           <span className="text-slate-900 dark:text-white">Semua dalam Satu </span>
@@ -185,7 +185,7 @@ export const ScrollShowcase = () => {
               </div>
               <div>
                 <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                  Skor Finansial V 3.0
+                  Skor Finansial V 1 Early Access
                 </p>
                 <p className="text-sm font-black text-[#1E3A8A] dark:text-sky-300 whitespace-nowrap">
                   88 / 100 • Sehat

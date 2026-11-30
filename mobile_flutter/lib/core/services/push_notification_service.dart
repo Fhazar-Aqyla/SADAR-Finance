@@ -240,7 +240,7 @@ class PushNotificationService {
         final key = 'remote_$idStr';
         if (dispatched.contains(key)) continue;
 
-        final title = (raw['title'] ?? 'SADAR Finance V 3.0').toString();
+        final title = (raw['title'] ?? 'SADAR Finance V 1 Early Access').toString();
         final body = (raw['body'] ?? raw['message'] ?? '').toString();
         final rawRoute = (raw['actionRoute'] ?? '/dashboard').toString().trim();
         final actionRoute = rawRoute.startsWith('/') ? rawRoute : '/dashboard';

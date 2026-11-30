@@ -42,9 +42,9 @@ const normalizeTransaction = (transaction) => ({
   amount: Number(transaction.amount || 0),
   date: String(
     transaction.transaction_date ||
-      transaction.transactionDate ||
-      transaction.date ||
-      "",
+    transaction.transactionDate ||
+    transaction.date ||
+    "",
   ).slice(0, 10),
 });
 
@@ -219,9 +219,9 @@ const buildApiData = (healthScore) => {
           "Perbandingan Kebutuhan, Keinginan, dan Tabungan terhadap pemasukan bulan ini.",
         progress: clamp(
           100 -
-            Math.abs(50 - needsRatio) -
-            Math.abs(30 - wantsRatio) -
-            Math.abs(20 - savingsRatio),
+          Math.abs(50 - needsRatio) -
+          Math.abs(30 - wantsRatio) -
+          Math.abs(20 - savingsRatio),
           0,
           100,
         ),
@@ -239,16 +239,16 @@ const buildApiData = (healthScore) => {
     insights: healthScore?.insights?.length
       ? healthScore.insights
       : [
-          totalExpense < totalIncome
-            ? "Pengeluaran bulan ini masih berada di bawah pemasukan."
-            : "Pengeluaran bulan ini sudah melewati pemasukan.",
-          budgetUsage >= 80
-            ? "Penggunaan anggaran sudah mendekati batas dan perlu dipantau."
-            : "Penggunaan anggaran masih berada di area aman.",
-          savingsRate < 20
-            ? "Alokasi tabungan belum mencapai 20% dari pemasukan."
-            : "Alokasi tabungan sudah mendekati prinsip 20%.",
-        ],
+        totalExpense < totalIncome
+          ? "Pengeluaran bulan ini masih berada di bawah pemasukan."
+          : "Pengeluaran bulan ini sudah melewati pemasukan.",
+        budgetUsage >= 80
+          ? "Penggunaan anggaran sudah mendekati batas dan perlu dipantau."
+          : "Penggunaan anggaran masih berada di area aman.",
+        savingsRate < 20
+          ? "Alokasi tabungan belum mencapai 20% dari pemasukan."
+          : "Alokasi tabungan sudah mendekati prinsip 20%.",
+      ],
     recommendations: healthScore?.recommendations?.length
       ? healthScore.recommendations
       : ["Tinjau anggaran mingguan agar pola pengeluaran tetap stabil."],
@@ -603,9 +603,9 @@ const FinancialScoreWithData = () => {
         const allocationScore = Math.max(
           0,
           100 -
-            Math.abs(50 - needsRatioPercent) -
-            Math.abs(30 - wantsRatioPercent) -
-            Math.abs(20 - savingsRatioPercent),
+          Math.abs(50 - needsRatioPercent) -
+          Math.abs(30 - wantsRatioPercent) -
+          Math.abs(20 - savingsRatioPercent),
         );
         const savingsScore = Math.min(100, savingsRatePercent * 5);
 
@@ -615,7 +615,7 @@ const FinancialScoreWithData = () => {
             consistencyScore +
             allocationScore +
             savingsScore) /
-            5,
+          5,
         );
 
         const fallbackHealthScore = {
@@ -767,7 +767,7 @@ const FinancialScoreWithData = () => {
       ctx.fillStyle = "#14b8a6";
       ctx.font = "bold 26px Inter, system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("SADAR FINANCE V 3.0 • KARTU KESEHATAN FINANSIAL", 540, 165);
+      ctx.fillText("SADAR FINANCE V 1 EARLY ACCESS • KARTU KESEHATAN FINANSIAL", 540, 165);
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "800 44px Inter, system-ui, sans-serif";
@@ -851,7 +851,7 @@ const FinancialScoreWithData = () => {
       link.download = `SADAR-Skor-Finansial-${data.score}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
-    } catch (_) {}
+    } catch (_) { }
   };
 
   return (

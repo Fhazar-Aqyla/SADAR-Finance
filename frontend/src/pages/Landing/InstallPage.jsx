@@ -13,14 +13,14 @@ import sadarLogo from "@/assets/images/landing/sadar-logo.png";
 import { FooterSection } from "./OnePage/components/FooterSection";
 
 const DEFAULT_META = {
-  latestVersion: "3.0.0",
-  buildNumber: 16,
-  downloadUrl: "https://sadar-finance.web.id/downloads/sadar-finance-v3.0.0.apk?v=3.0.0-b16",
+  latestVersion: "1 Early Access",
+  buildNumber: 17,
+  downloadUrl: "https://sadar-finance.web.id/downloads/sadar-finance-v1-early-access.apk?v=1.0-ea-b17",
   releaseNotes: [
-    "Push Notification Android Native via Firebase Cloud Messaging (FCM): Notifikasi tetap masuk seketika meski APK ditutup atau HP terkunci",
-    "Penyempurnaan UI/UX Mobile Rapi & Minimalis: Beranda lebih tenang, Dompet & Rekening bersih tanpa gradasi berlebihan",
-    "Form Catat Keuangan Lebih Cepat: Strip Pindai Struk OCR ringkas di atas sehingga input nominal langsung terlihat",
-    "Halaman Profil Terstruktur: Akun Keuangan & Budget 50/30/20 diprioritaskan di atas, Pencapaian & Streak diringkas rapi",
+    "Rilis SADAR Finance V 1 Early Access (Web & Android): pembaruan besar dengan seluruh fitur terbaru sejak rilis Web App 17 Agustus",
+    "Tampilan Mobile Rapi & Minimalis + Strip Scan Struk OCR AI ringkas agar pencatatan transaksi jauh lebih cepat",
+    "Analisis Perilaku & Kategorisasi Otomatis berbasis 9.579 Transaksi Indonesia, Skor Finansial 50/30/20 (ekspor PNG), & e-Statement resmi",
+    "Push Notification Real-Time Android via Firebase Cloud Messaging (FCM): notifikasi tetap masuk meski APK ditutup atau HP terkunci",
   ],
 };
 
@@ -122,7 +122,7 @@ export const InstallPage = () => {
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 border border-blue-200/80 text-[#1E3A8A] text-xs font-bold tracking-wide shadow-xs">
               <span>Aplikasi Android Resmi</span>
               <span className="text-slate-300">•</span>
-              <span>Versi {meta.latestVersion}</span>
+              <span>V {meta.latestVersion}</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.1] max-w-3xl mx-auto">
@@ -133,14 +133,14 @@ export const InstallPage = () => {
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              Kelola pemasukan, pengeluaran, budget 50/30/20, dan skor kesehatan finansial langsung dari smartphone Android Anda. Cepat, aman, dan tetap bisa digunakan saat offline.
+              Nikmati seluruh fitur terbaru SADAR Finance V 1 Early Access sejak rilis Web App 17 Agustus langsung dari smartphone Android Anda — cepat, rapi, aman, dan tetap bisa digunakan saat offline.
             </p>
 
             {/* Action Buttons — identical to HeroSection */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
               <a
                 href={meta.downloadUrl}
-                download={`SADAR-Finance-v${meta.latestVersion}.apk`}
+                download="SADAR-Finance-V1-Early-Access.apk"
                 onClick={handleDownloadClick}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#1E3A8A] hover:bg-[#1A3175] text-white font-bold text-sm shadow-sm hover:shadow-md transition-all"
               >
@@ -168,7 +168,7 @@ export const InstallPage = () => {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <FileCheck2 className="w-4 h-4 text-sky-600" />
-                Versi {meta.latestVersion} (Build #{meta.buildNumber})
+                V {meta.latestVersion} (Build #{meta.buildNumber})
               </span>
             </div>
           </motion.div>
@@ -183,14 +183,14 @@ export const InstallPage = () => {
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-[#1E3A8A]">
-                  Catatan Rilis Terbaru
+                  Pembaruan dari Web App 17 Agustus
                 </p>
                 <h2 className="text-lg font-extrabold text-slate-900 mt-0.5">
-                  SADAR Finance v{meta.latestVersion}
+                  SADAR Finance V {meta.latestVersion}
                 </h2>
               </div>
-              <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-                Rilis Stabil
+              <span className="px-3 py-1 rounded-full bg-blue-50 text-[#1E3A8A] border border-blue-200 text-xs font-bold">
+                Early Access
               </span>
             </div>
 

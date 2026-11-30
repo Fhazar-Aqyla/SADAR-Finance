@@ -115,7 +115,7 @@ const formatDateTime = (iso) => {
 
 const SadarDeveloperPanel = () => {
   useEffect(() => {
-    document.title = "Panel Developer | SADAR Finance V 3.0";
+    document.title = "Panel Developer | SADAR Finance V 1 Early Access";
   }, []);
 
   const [activeTab, setActiveTab] = useState("telemetry");
@@ -136,17 +136,17 @@ const SadarDeveloperPanel = () => {
 
   // OTA Version Manager & APK Upload state
   const [versionForm, setVersionForm] = useState({
-    latestVersion: "3.0.0",
-    buildNumber: 15,
+    latestVersion: "1 Early Access",
+    buildNumber: 17,
     minVersion: "1.0.0",
     forceUpdate: false,
     downloadUrl:
-      "https://sadar-finance.web.id/downloads/sadar-finance-v3.0.0.apk?v=3.0.0-b15",
+      "https://sadar-finance.web.id/downloads/sadar-finance-v1-early-access.apk?v=1.0-ea-b17",
     releaseNotesText: [
-      "Penyempurnaan UI/UX Mobile Rapi & Minimalis: Beranda lebih tenang, Dompet & Rekening bersih tanpa gradasi berlebihan",
-      "Form Catat Keuangan Lebih Cepat: Strip Pindai Struk OCR ringkas di atas sehingga input nominal langsung terlihat",
-      "Halaman Profil Terstruktur: Akun Keuangan & Budget 50/30/20 diprioritaskan di atas, Pencapaian & Streak diringkas rapi",
-      "Terhubung penuh dengan dataset 9.579 transaksi Indonesia untuk kategorisasi AI, OCR merchant, & proyeksi perilaku akurat",
+      "Rilis SADAR Finance V 1 Early Access (Web & Android): pembaruan besar dengan seluruh fitur terbaru sejak rilis Web App 17 Agustus",
+      "Tampilan Mobile Rapi & Minimalis + Strip Scan Struk OCR AI ringkas agar pencatatan transaksi jauh lebih cepat",
+      "Analisis Perilaku & Kategorisasi Otomatis berbasis 9.579 Transaksi Indonesia, Skor Finansial 50/30/20 (ekspor PNG), & e-Statement resmi",
+      "Push Notification Real-Time Android via Firebase Cloud Messaging (FCM): notifikasi tetap masuk meski APK ditutup atau HP terkunci",
     ].join("\n"),
   });
   const [isSavingVersion, setIsSavingVersion] = useState(false);
@@ -157,15 +157,15 @@ const SadarDeveloperPanel = () => {
   const [broadcasts, setBroadcasts] = useState([]);
   const [bcastForm, setBcastForm] = useState({
     id: `bcast-${Date.now()}`,
-    badge: "RILIS UTAMA V 3.0.0",
-    title: "SADAR Finance V 3.0.0 Resmi Hadir di Web & Android!",
+    badge: "PENGUMUMAN RESMI • V 1 EARLY ACCESS",
+    title: "SADAR Finance V 1 Early Access Resmi Dibuka!",
     message:
-      "Kini dilengkapi Push Notification Android, Kartu Posisi Kekayaan Bersih (Net Worth), Batas Aman Belanja Harian, Dataset 9.579 Transaksi, & UI Mobile Rapi.",
-    type: "promo",
+      "Pembaruan besar sejak rilis Web App 17 Agustus kini tersedia di Web & Android: tampilan lebih rapi, Scan Struk OCR AI, analisis 9.579 transaksi Indonesia, Skor Finansial, & Notifikasi Real-Time Android (FCM).",
+    type: "info",
     active: true,
     bannerUrl: "",
-    actionLabel: "Jelajahi Rencana & Piutang",
-    actionRoute: "/financial-plans",
+    actionLabel: "Jelajahi Fitur Baru",
+    actionRoute: "/dashboard",
     affectedFeature: "none",
   });
   const [isSavingBcast, setIsSavingBcast] = useState(false);
@@ -468,8 +468,8 @@ const SadarDeveloperPanel = () => {
       perm = await Notification.requestPermission();
     }
     if (perm === "granted") {
-      new Notification("SADAR Finance V 3.0 Developer Push", {
-        body: "Notifikasi sistem Web & Broadcast SADAR Finance V 3.0 berfungsi normal!",
+      new Notification("SADAR Finance V 1 Early Access Push", {
+        body: "Notifikasi sistem Web & Broadcast SADAR Finance V 1 Early Access berfungsi normal!",
         icon: "/favicon.png",
       });
       setNotice({
@@ -851,7 +851,7 @@ const SadarDeveloperPanel = () => {
             <div className="d-flex flex-column align-items-center gap-3">
               <Spinner color="primary" />
               <h5 className="mb-0 dev-text-strong">
-                Memuat Panel Developer SADAR Finance V 3.0...
+                Memuat Panel Developer SADAR Finance V 1 Early Access...
               </h5>
             </div>
           </Card>
@@ -939,7 +939,7 @@ const SadarDeveloperPanel = () => {
                 <h1 className="dev-hero-title">Panel Developer</h1>
                 <span className="dev-version-pill">
                   <span className="dev-status-dot" />
-                  V {srv.apiVersion || "3.0.0"} • Build #{versionForm.buildNumber}
+                  V {srv.apiVersion || "1 Early Access"} • Build #{versionForm.buildNumber}
                 </span>
               </div>
               <p className="dev-hero-subtitle">
@@ -1734,7 +1734,7 @@ const SadarDeveloperPanel = () => {
                     </h4>
                     <p className="text-muted mb-0">
                       Unggah file `.apk` langsung dari browser ke server
-                      `/downloads/sadar-finance-v3.0.0.apk`
+                      `/downloads/sadar-finance-v1-early-access.apk`
                     </p>
                   </div>
                 </CardHeader>
@@ -1745,7 +1745,7 @@ const SadarDeveloperPanel = () => {
                       Pilih File `app-release.apk`
                     </strong>
                     <p className="text-muted fs-12 mt-1 mb-3">
-                      Server akan otomatis memperbarui `sadar-finance-v3.0.0.apk`
+                      Server akan otomatis memperbarui `sadar-finance-v1-early-access.apk`
                       dan `sadar-finance-latest.apk` serta menghitung SHA-256
                       baru.
                     </p>
@@ -2440,7 +2440,7 @@ const SadarDeveloperPanel = () => {
                     {
                       badge: "Pengumuman Resmi",
                       tone: "success",
-                      title: "SADAR Finance V 3.0.0 Aktif!",
+                      title: "SADAR Finance V 1 Early Access Aktif!",
                       body: "Selamat! Fitur Kartu Net Worth, Dataset 9.579 Transaksi, Cetak e-Statement PDF, dan Push Notification siap digunakan.",
                       category: "promo",
                       actionRoute: "/dashboard",
@@ -2821,7 +2821,7 @@ const SadarDeveloperPanel = () => {
                   </h4>
                   <p className="text-muted mb-0">
                     Daftar antrean Push Notification aktif yang diambil otomatis
-                    oleh Aplikasi Android V 3.0 dan Lonceng Web App
+                    oleh Aplikasi Android V 1 Early Access (FCM) dan Lonceng Web App
                   </p>
                 </div>
               </CardHeader>

@@ -21,8 +21,8 @@ class AppConfig {
       _envApiUrl.isNotEmpty ? _envApiUrl : productionApiUrl;
 
   static const String appName = 'SADAR Finance';
-  static const String appVersion = '3.0.0';
-  static const int appBuildNumber = 16;
+  static const String appVersion = '1 Early Access';
+  static const int appBuildNumber = 17;
   static const String appTagline = 'Kelola Keuangan Pribadi Lebih Sadar';
 
   static String resolveUploadUrl(String? path, String activeApiBaseUrl) {

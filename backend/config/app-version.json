@@ -1,13 +1,13 @@
 {
-  "latestVersion": "3.0.0",
-  "buildNumber": 16,
+  "latestVersion": "1 Early Access",
+  "buildNumber": 17,
   "minVersion": "1.0.0",
   "forceUpdate": false,
-  "downloadUrl": "https://sadar-finance.web.id/downloads/sadar-finance-v3.0.0.apk?v=3.0.0-b16",
+  "downloadUrl": "https://sadar-finance.web.id/downloads/sadar-finance-v1-early-access.apk?v=1.0-ea-b17",
   "releaseNotes": [
-    "Push Notification Android Native via Firebase Cloud Messaging (FCM): Notifikasi tetap masuk seketika meski APK ditutup atau HP terkunci",
-    "Penyempurnaan UI/UX Mobile Rapi & Minimalis: Beranda lebih tenang, Dompet & Rekening bersih tanpa gradasi berlebihan",
-    "Form Catat Keuangan Lebih Cepat: Strip Pindai Struk OCR ringkas di atas sehingga input nominal langsung terlihat",
-    "Halaman Profil Terstruktur: Akun Keuangan & Budget 50/30/20 diprioritaskan di atas, Pencapaian & Streak diringkas rapi"
+    "Rilis SADAR Finance V 1 Early Access (Web & Android): pembaruan besar dengan seluruh fitur terbaru sejak rilis Web App 17 Agustus",
+    "Tampilan Mobile Rapi & Minimalis + Strip Scan Struk OCR AI ringkas agar pencatatan transaksi jauh lebih cepat",
+    "Analisis Perilaku & Kategorisasi Otomatis berbasis 9.579 Transaksi Indonesia, Skor Finansial 50/30/20 (ekspor PNG), & e-Statement resmi",
+    "Push Notification Real-Time Android via Firebase Cloud Messaging (FCM): notifikasi tetap masuk meski APK ditutup atau HP terkunci"
   ]
 }

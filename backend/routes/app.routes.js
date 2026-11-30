@@ -218,9 +218,9 @@ router.get('/version', (_req, res) => {
   } catch (_) {}
 
   const latestVersion =
-    fileConfig.latestVersion || process.env.APP_LATEST_VERSION || '3.0.0';
+    fileConfig.latestVersion || process.env.APP_LATEST_VERSION || '1 Early Access';
   const buildNumber = Number(
-    fileConfig.buildNumber || process.env.APP_BUILD_NUMBER || 14
+    fileConfig.buildNumber || process.env.APP_BUILD_NUMBER || 17
   );
   const minVersion =
     fileConfig.minVersion || process.env.APP_MIN_VERSION || '1.0.0';
@@ -231,7 +231,7 @@ router.get('/version', (_req, res) => {
   const downloadUrl =
     fileConfig.downloadUrl ||
     process.env.APP_DOWNLOAD_URL ||
-    `https://sadar-finance.web.id/downloads/sadar-finance-v${latestVersion}.apk`;
+    'https://sadar-finance.web.id/downloads/sadar-finance-v1-early-access.apk';
   const rawNotes = process.env.APP_RELEASE_NOTES || '';
   const releaseNotes =
     Array.isArray(fileConfig.releaseNotes) && fileConfig.releaseNotes.length > 0
@@ -253,7 +253,7 @@ router.get('/version', (_req, res) => {
       buildNumber: Number.isFinite(buildNumber) ? buildNumber : 8,
       minVersion,
       forceUpdate,
-      otaChannel: 'stable',
+      otaChannel: 'early-access',
       releaseNotes,
       downloadUrl,
       broadcasts,
@@ -440,7 +440,7 @@ router.get(
         message: 'Developer system status',
         data: {
           server: {
-            apiVersion: '3.0.0',
+            apiVersion: '1 Early Access',
             nodeVersion: process.version,
             platform: `${os.type()} ${os.release()} (${os.arch()})`,
             environment: process.env.NODE_ENV || 'development',
@@ -678,10 +678,12 @@ router.post(
         message: 'File paket .apk wajib dipilih',
       });
     }
-    const finalPath = path.join(APK_DIR, 'sadar-finance-v3.0.0.apk');
+    const finalPath = path.join(APK_DIR, 'sadar-finance-v1-early-access.apk');
+    const v3Path = path.join(APK_DIR, 'sadar-finance-v3.0.0.apk');
     const v2Path = path.join(APK_DIR, 'sadar-finance-v2.0.0.apk');
     const latestPath = path.join(APK_DIR, 'sadar-finance-latest.apk');
     fs.renameSync(uploadedFile.path, finalPath);
+    fs.copyFileSync(finalPath, v3Path);
     fs.copyFileSync(finalPath, v2Path);
     fs.copyFileSync(finalPath, latestPath);
     const st = fs.statSync(finalPath);
@@ -690,9 +692,9 @@ router.post(
     const sha256 = hash.digest('hex');
 
     return success(res, {
-      message: 'Paket APK V 3.0.0 baru berhasil diunggah dan diaktifkan di server',
+      message: 'Paket APK V 1 Early Access baru berhasil diunggah dan diaktifkan di server',
       data: {
-        filename: 'sadar-finance-v3.0.0.apk',
+        filename: 'sadar-finance-v1-early-access.apk',
         sizeBytes: st.size,
         sizeMb: Number((st.size / (1024 * 1024)).toFixed(2)),
         sha256,
@@ -898,7 +900,7 @@ async function runAutomatedDailyReminders({ force = false } = {}) {
     const item = {
       id: `push-cron-${Date.now()}`,
       autoKey: `auto_daily_${todayStr}_${Date.now()}`,
-      title: 'Pemeriksaan Harian Otomatis SADAR V 3.0',
+      title: 'Pemeriksaan Harian Otomatis SADAR V 1 Early Access',
       body: 'Semua jadwal tagihan rutin & piutang sudah diperiksa. Yuk cek batas aman belanja harian 50/30/20 Anda hari ini!',
       message: 'Semua jadwal tagihan rutin & piutang sudah diperiksa. Yuk cek batas aman belanja harian 50/30/20 Anda hari ini!',
       target: 'all',
