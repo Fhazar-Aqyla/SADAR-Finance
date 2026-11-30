@@ -17,10 +17,10 @@ const DEFAULT_META = {
   buildNumber: 17,
   downloadUrl: "https://sadar-finance.web.id/downloads/sadar-finance-v1-early-access.apk?v=1.0-ea-b17",
   releaseNotes: [
-    "Rilis SADAR Finance V 1 Early Access (Web & Android): pembaruan besar dengan seluruh fitur terbaru sejak rilis Web App 17 Agustus",
-    "Tampilan Mobile Rapi & Minimalis + Strip Scan Struk OCR AI ringkas agar pencatatan transaksi jauh lebih cepat",
-    "Analisis Perilaku & Kategorisasi Otomatis berbasis 9.579 Transaksi Indonesia, Skor Finansial 50/30/20 (ekspor PNG), & e-Statement resmi",
-    "Push Notification Real-Time Android via Firebase Cloud Messaging (FCM): notifikasi tetap masuk meski APK ditutup atau HP terkunci",
+    "Lanjutan resmi SADAR Finance (terakhir dikembangkan 17 Agustus): kini hadir dalam V 1 Early Access dengan Aplikasi Mobile Android",
+    "Penyesuaian & penyelarasan Web App agar tampilan, fitur, dan data sinkron penuh seperti versi Mobile App",
+    "Scan Struk OCR AI ringkas, analisis perilaku berbasis 9.579 transaksi Indonesia, Skor Finansial 50/30/20 (ekspor PNG), & e-Statement resmi",
+    "Rencana Tabungan, Tagihan Rutin, Split Bill, Net Worth Tracker, dan Push Notification Real-Time Android (FCM) meski APK ditutup",
   ],
 };
 
@@ -133,7 +133,7 @@ export const InstallPage = () => {
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              Nikmati seluruh fitur terbaru SADAR Finance V 1 Early Access sejak rilis Web App 17 Agustus langsung dari smartphone Android Anda — cepat, rapi, aman, dan tetap bisa digunakan saat offline.
+              Lanjutan pengembangan SADAR Finance (terakhir 17 Agustus) yang kini hadir sebagai Aplikasi Mobile Android V 1 Early Access dan selaras penuh dengan Web App — cepat, rapi, aman, dan tetap bisa digunakan saat offline.
             </p>
 
             {/* Action Buttons — identical to HeroSection */}
@@ -183,7 +183,7 @@ export const InstallPage = () => {
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-[#1E3A8A]">
-                  Pembaruan dari Web App 17 Agustus
+                  Lanjutan Pengembangan 17 Agustus • Mobile & Web Selaras
                 </p>
                 <h2 className="text-lg font-extrabold text-slate-900 mt-0.5">
                   SADAR Finance V {meta.latestVersion}

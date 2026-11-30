@@ -143,10 +143,10 @@ const SadarDeveloperPanel = () => {
     downloadUrl:
       "https://sadar-finance.web.id/downloads/sadar-finance-v1-early-access.apk?v=1.0-ea-b17",
     releaseNotesText: [
-      "Rilis SADAR Finance V 1 Early Access (Web & Android): pembaruan besar dengan seluruh fitur terbaru sejak rilis Web App 17 Agustus",
-      "Tampilan Mobile Rapi & Minimalis + Strip Scan Struk OCR AI ringkas agar pencatatan transaksi jauh lebih cepat",
-      "Analisis Perilaku & Kategorisasi Otomatis berbasis 9.579 Transaksi Indonesia, Skor Finansial 50/30/20 (ekspor PNG), & e-Statement resmi",
-      "Push Notification Real-Time Android via Firebase Cloud Messaging (FCM): notifikasi tetap masuk meski APK ditutup atau HP terkunci",
+      "Lanjutan resmi SADAR Finance (terakhir dikembangkan 17 Agustus): kini hadir dalam V 1 Early Access dengan Aplikasi Mobile Android",
+      "Penyesuaian & penyelarasan Web App agar tampilan, fitur, dan data sinkron penuh seperti versi Mobile App",
+      "Scan Struk OCR AI ringkas, analisis perilaku berbasis 9.579 transaksi Indonesia, Skor Finansial 50/30/20 (ekspor PNG), & e-Statement resmi",
+      "Rencana Tabungan, Tagihan Rutin, Split Bill, Net Worth Tracker, dan Push Notification Real-Time Android (FCM) meski APK ditutup",
     ].join("\n"),
   });
   const [isSavingVersion, setIsSavingVersion] = useState(false);
@@ -158,9 +158,9 @@ const SadarDeveloperPanel = () => {
   const [bcastForm, setBcastForm] = useState({
     id: `bcast-${Date.now()}`,
     badge: "PENGUMUMAN RESMI • V 1 EARLY ACCESS",
-    title: "SADAR Finance V 1 Early Access Resmi Dibuka!",
+    title: "SADAR Finance V 1 Early Access — Kini Hadir di Android & Web Selaras",
     message:
-      "Pembaruan besar sejak rilis Web App 17 Agustus kini tersedia di Web & Android: tampilan lebih rapi, Scan Struk OCR AI, analisis 9.579 transaksi Indonesia, Skor Finansial, & Notifikasi Real-Time Android (FCM).",
+      "Melanjutkan pengembangan SADAR Finance yang terakhir diperbarui pada 17 Agustus, kini resmi hadir V 1 Early Access berupa Aplikasi Mobile Android beserta penyesuaian penuh Web App agar seragam dan sinkron dengan versi mobile.",
     type: "info",
     active: true,
     bannerUrl: "",
